@@ -1,0 +1,11 @@
+qiskit
+qiskit-aer
+librosa
+numpy
+music21
+pydub
+discopy
+lambeq
+torch
+soundfile
+

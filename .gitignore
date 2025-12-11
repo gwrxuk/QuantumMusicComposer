@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+.DS_Store
+# Ignore generated output if desired, but user might want to keep examples. 
+# Uncomment below to ignore outputs
+# output/
+# example/
+# quantum_music.mp3
+# quantum_score.musicxml
+
