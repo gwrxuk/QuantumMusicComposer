@@ -22,6 +22,7 @@ The `quantum_music.py` script follows a 5-step pipeline:
     *   **Entanglement**: A layer of CNOT gates entangles the qubits, creating quantum correlations between the different features.
     *   **Modulation**: A second layer of features drives X-rotations ($R_x$).
     *   **Extra Rotation**: A third layer of features drives Y-rotations ($R_y$) for added complexity.
+    *   **Decorrelation**: Each qubit has a unique scaling factor applied to its rotation angle, ensuring distinct behavior across the 8 voices even if input features are similar.
 
 ### 3. Quantum Simulation (Qiskit)
 *   **Conversion**: The abstract string diagram is converted into a concrete `qiskit.QuantumCircuit`.
@@ -58,4 +59,46 @@ python3 quantum_music.py
 ```
 
 The output files `quantum_music.mp3` and `quantum_score.musicxml` will be created in the project root.
+
+## Variations
+
+This project includes multiple variations of the generated music, demonstrating how quantum parameters affect the composition. You can generate your own using command-line arguments.
+
+### Generating Variations
+
+```bash
+# Basic usage
+python3 quantum_music.py --output output/my_variation
+
+# Control "Chaos" (Rotation Scale) and "Probabilistic Stability" (Shots)
+python3 quantum_music.py --output output/high_chaos --scale 2.0 --shots 10
+```
+
+*   `--shots`: Number of simulation runs per time step. 
+    *   **Low (10)**: More random/chaotic results.
+    *   **High (1000)**: More stable, statistically likely results.
+*   `--scale`: Multiplier for the rotation angles extracted from audio.
+    *   **< 1.0**: Subtle variations, closer to initial state.
+    *   **> 1.0**: Extreme rotations, more complex interference patterns.
+
+### Pre-generated Examples
+
+The `output/` folder contains 10 distinct versions.
+
+#### Standard Variations (v1-v5)
+1.  **`output/v1`** (`--shots 10`, `--scale 1.0`): **Low Shots**. Highly probabilistic and jittery.
+2.  **`output/v2`** (`--shots 1000`, `--scale 1.0`): **High Shots**. The "averaged" quantum response, more stable.
+3.  **`output/v3`** (`--shots 100`, `--scale 0.5`): **Low Rotation**. Muted quantum effects, sparser or more predictable.
+4.  **`output/v4`** (`--shots 100`, `--scale 2.0`): **High Rotation**. Chaotic, dense interference patterns.
+5.  **`output/v5`** (`--shots 50`, `--scale 1.5`): **Balanced**. A middle ground between randomness and structure.
+
+#### High Precision & Decorrelated Variations (v6-v10)
+These versions use **unique rotation angles per qubit** and very high shot counts (>10,000) to ensure the most statistically significant "quantum collapse" result is chosen.
+
+6.  **`output/v6`** (`--shots 10000`, `--scale 1.0`): **High Precision Standard**. Deeply convergent result.
+7.  **`output/v7`** (`--shots 15000`, `--scale 1.5`): **High Precision + Active**. More movement, strictly converged.
+8.  **`output/v8`** (`--shots 20000`, `--scale 2.0`): **Maximum Precision + Chaos**. Complex interference resolved with high certainty.
+9.  **`output/v9`** (`--shots 10000`, `--scale 0.8`): **High Precision + Subtle**. Delicate quantum textures.
+10. **`output/v10`** (`--shots 12000`, `--scale 1.2`): **High Precision + Slightly Enhanced**. A rich, well-defined composition.
+
 

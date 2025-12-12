@@ -19,6 +19,10 @@ STEPS_PER_SECOND = 4  # 4 steps per second = 120 BPM quarter notes
 DURATION_SECONDS = 120
 TOTAL_STEPS = DURATION_SECONDS * STEPS_PER_SECOND
 
+# Unique scaling factors for each qubit to ensure distinct rotation angles
+# even if input features are similar.
+QUBIT_SCALES = [0.8, 1.2, 0.9, 1.4, 0.6, 1.1, 1.3, 0.7]
+
 def load_and_process_audio(file_path, n_steps, n_features):
     print(f"Loading {file_path}...")
     try:
@@ -77,20 +81,25 @@ def create_discocat_diagram(params, rotation_scale=1.0):
     # 2. Audio Injection (Phase Rotations)
     for i in range(QUBITS):
         # Param is float
-        circuit = circuit >> (Id(i) @ Rz(float(params[i]) * rotation_scale) @ Id(QUBITS - 1 - i))
+        # Apply per-qubit scale
+        angle = float(params[i]) * rotation_scale * QUBIT_SCALES[i]
+        circuit = circuit >> (Id(i) @ Rz(angle) @ Id(QUBITS - 1 - i))
         
     # 3. Entanglement (Linear Chain)
     for i in range(QUBITS - 1):
         circuit = circuit >> (Id(i) @ CX @ Id(QUBITS - 2 - i))
         
-    # 4. More Audio Injection (X Rotations)
+    # 4. More Audio Injection (X Rotations) - Shift params to diversify
     for i in range(QUBITS):
-        circuit = circuit >> (Id(i) @ Rx(float(params[i]) * rotation_scale) @ Id(QUBITS - 1 - i))
+        param_idx = (i + 1) % QUBITS
+        angle = float(params[param_idx]) * rotation_scale * QUBIT_SCALES[i]
+        circuit = circuit >> (Id(i) @ Rx(angle) @ Id(QUBITS - 1 - i))
 
-    # 5. Even More Rotation (Y Rotations)
+    # 5. Even More Rotation (Y Rotations) - Shift params further
     for i in range(QUBITS):
-        # reuse params but maybe modified or just applied to a different axis to increase complexity
-        circuit = circuit >> (Id(i) @ Ry(float(params[i]) * rotation_scale) @ Id(QUBITS - 1 - i))
+        param_idx = (i + 2) % QUBITS
+        angle = float(params[param_idx]) * rotation_scale * QUBIT_SCALES[i]
+        circuit = circuit >> (Id(i) @ Ry(angle) @ Id(QUBITS - 1 - i))
         
     return circuit
 
@@ -111,7 +120,8 @@ def diagram_to_qiskit(diagram, params, rotation_scale=1.0):
         
         # Rz layer
         for i in range(QUBITS):
-            qc.rz(float(params[i]) * rotation_scale, i)
+            angle = float(params[i]) * rotation_scale * QUBIT_SCALES[i]
+            qc.rz(angle, i)
             
         # CX layer
         for i in range(QUBITS - 1):
@@ -119,11 +129,15 @@ def diagram_to_qiskit(diagram, params, rotation_scale=1.0):
             
         # Rx layer
         for i in range(QUBITS):
-            qc.rx(float(params[i]) * rotation_scale, i)
+            param_idx = (i + 1) % QUBITS
+            angle = float(params[param_idx]) * rotation_scale * QUBIT_SCALES[i]
+            qc.rx(angle, i)
 
         # Ry layer (Extra rotation)
         for i in range(QUBITS):
-            qc.ry(float(params[i]) * rotation_scale, i)
+            param_idx = (i + 2) % QUBITS
+            angle = float(params[param_idx]) * rotation_scale * QUBIT_SCALES[i]
+            qc.ry(angle, i)
             
         qc.measure_all()
         return qc
