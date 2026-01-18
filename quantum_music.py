@@ -15,8 +15,8 @@ import sys
 # Configuration
 INPUT_AUDIO = 'music/Mon morceau.m4a'
 QUBITS = 8
-STEPS_PER_SECOND = 4  # 4 steps per second = 120 BPM quarter notes
-DURATION_SECONDS = 120
+STEPS_PER_SECOND = 1  # 1 step per second = long sustained notes (1 second each)
+DURATION_SECONDS = 120  # 2 minutes
 TOTAL_STEPS = DURATION_SECONDS * STEPS_PER_SECOND
 
 # Unique scaling factors for each qubit to ensure distinct rotation angles
@@ -154,9 +154,9 @@ def generate_music(input_audio, output_dir, shots, rotation_scale):
     sim = AerSimulator()
     notes_sequence = []
     
-    # Scale mapping (C Major Pentatonic + extensions for 8 qubits)
-    # 0: C4, 1: D4, 2: E4, 3: G4, 4: A4, 5: C5, 6: D5, 7: E5
-    scale_notes = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5']
+    # Scale mapping (C Major scale for 8 qubits - one full octave)
+    # 0: C4, 1: D4, 2: E4, 3: F4, 4: G4, 5: A4, 6: B4, 7: C5
+    scale_notes = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5']
     
     for i, params in enumerate(features):
         if i % 100 == 0:
@@ -181,7 +181,7 @@ def generate_music(input_audio, output_dir, shots, rotation_scale):
     score = music21.stream.Score()
     # Add metadata
     score.insert(0, music21.metadata.Metadata())
-    score.metadata.title = f"Quantum Collapse (Shots={shots}, Scale={rotation_scale})"
+    score.metadata.title = f"Quantum Collapse in C Major (Shots={shots}, Scale={rotation_scale})"
     score.metadata.composer = "Qiskit & DisCoCat"
     
     part = music21.stream.Part()
@@ -218,8 +218,9 @@ def generate_music(input_audio, output_dir, shots, rotation_scale):
                 freq = p.frequency
                 # Generate sine wave
                 wave = Sine(freq).to_audio_segment(duration=step_duration_ms).apply_gain(-12)
-                # Simple envelope to avoid clicking
-                wave = wave.fade_in(10).fade_out(10)
+                # Smooth envelope for sustained notes
+                fade_time = min(100, step_duration_ms // 4)  # Up to 100ms fade for longer notes
+                wave = wave.fade_in(fade_time).fade_out(fade_time)
                 step_audio = step_audio.overlay(wave)
         
         full_audio += step_audio
